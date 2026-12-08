@@ -1,0 +1,38 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":timezone(Asia/Tokyo)"
+  ],
+  "schedule": [
+    "before 9am on monday"
+  ],
+  "packageRules": [
+    {
+      "description": "Merge non-major GitHub Actions updates once CI passes. The MoonBit image moves by hand with the local toolchain, because its compiler and core APIs move together; majors stay manual too.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchDepTypes": [
+        "action"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pinDigest"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false
+    },
+    {
+      "description": "gaato/.github is our own reusable workflow, referenced at main so a change reaches every repository at once.",
+      "matchPackageNames": [
+        "gaato/.github"
+      ],
+      "enabled": false
+    }
+  ]
+}
