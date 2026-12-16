@@ -34,7 +34,14 @@ run moon info . cmd/kbbi
 # parent change, so uncommitted edits would look stale. Set CHECK_MBTI=1 to
 # enforce locally.
 if [ "${CI:-}" = true ] || [ "${CHECK_MBTI:-}" = 1 ]; then
-  git diff --exit-code -- '*.mbti' || {
+  # Nightly changed just the generated banner. Keep the pinned check exact
+  # and compare every declaration even when the compiler is different.
+  compiler=$(moonc -v)
+  diff_opts=()
+  if [[ $compiler != "v$(<moonbit-version) "* ]]; then
+    diff_opts+=("-I^// Generated (using \`moon info\`|file), DON'T EDIT IT$")
+  fi
+  git diff --exit-code "${diff_opts[@]}" -- '*.mbti' || {
     echo "pkg.generated.mbti is stale: run 'moon info' and commit" >&2
     exit 1
   }
